@@ -1,17 +1,3 @@
-"""
-Task 2 - REST API (CRUD) in plain Python (http.server)
-
-Endpoints:
-    GET    /transactions        -> list all transactions
-    GET    /transactions/{id}   -> view one transaction
-    POST   /transactions        -> add a new transaction
-    PUT    /transactions/{id}   -> update an existing transaction
-    DELETE /transactions/{id}   -> delete a transaction
-
-Run:
-    python3 server.py
-Then test it in Postman at http://localhost:8000/transactions
-"""
 import json
 import os
 from datetime import datetime
@@ -32,9 +18,9 @@ FIELDS = [
 REQUIRED_FOR_POST = ["transaction_type", "amount", "sender", "receiver"]
 
 
-# ---------------------------------------------------------------
+
 # Data storage (kept in memory while the server runs)
-# ---------------------------------------------------------------
+
 def load_data():
     with open(DATA_FILE, encoding="utf-8") as f:
         records = json.load(f)

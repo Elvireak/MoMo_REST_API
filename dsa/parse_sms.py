@@ -1,14 +1,3 @@
-"""
-Task 1 - Data Parsing
-Reads modified_sms_v2.xml and converts every <sms> record into a Python
-dictionary (JSON object). The result is a list of dictionaries.
-
-Run:  python3 parse_sms.py modified_sms_v2.xml transactions.json
-
-Teammates can also import it:
-    from parse_sms import parse_sms_xml
-    transactions = parse_sms_xml("modified_sms_v2.xml")   # list of dicts
-"""
 import json
 import re
 import sys
