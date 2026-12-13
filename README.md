@@ -35,7 +35,6 @@ MoMo_REST_API/
 │   ├── MoMo_REST_API.postman_collection.json
 │   └── MoMo_API_local.postman_environment.json
 ├── screenshots/
-├── modified_sms_v2.xml
 └── README.md
 ```
 
