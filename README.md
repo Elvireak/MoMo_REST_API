@@ -3,7 +3,7 @@
 A REST API for mobile money (MoMo) SMS data. It reads `modified_sms_v2.xml`, turns the SMS records into JSON, and serves them through a secured CRUD API written in plain Python (`http.server`, no framework).
 
 **Team:** Group_E
-**Members:** -Sampson Foli Ofotsu
+**Members:**-Sampson Foli Ofotsu
              -Nkusi Teta Lovella
              -Akayezu Elvire
              -Elizabeth Apet Ater
@@ -78,14 +78,14 @@ Every endpoint needs a login. The default for local testing is:
 
 | Username | Password |
 |---|---|
-| `admin` | `password123` |
+| `group_e` | `group_e123` |
 
 To use your own login, set environment variables before starting the server:
 
 ```bash
 # Git Bash / Mac / Linux
-export API_USERNAME=myuser
-export API_PASSWORD=mypassword
+export API_USERNAME=group_e
+export API_PASSWORD=group_e123
 python server.py
 ```
 
