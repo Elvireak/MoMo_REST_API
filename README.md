@@ -2,8 +2,11 @@
 
 A REST API for mobile money (MoMo) SMS data. It reads `modified_sms_v2.xml`, turns the SMS records into JSON, and serves them through a secured CRUD API written in plain Python (`http.server`, no framework).
 
-**Team:** _add team name here_
-**Members:** _add team members here_
+**Team:** Group_E
+**Members:** -Sampson Foli Ofotsu
+             -Nkusi Teta Lovella
+             -Akayezu Elvire
+             -Elizabeth Apet Ater
 
 ## What is inside
 
