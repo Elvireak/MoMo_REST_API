@@ -73,7 +73,7 @@
       "response": []
     },
     {
-      "name": "NEW TRANSCATION",
+      "name": "NEW TRANSACTION",
       "request": {
         "auth": {
           "type": "basic",
@@ -156,7 +156,7 @@
       "response": []
     },
     {
-      "name": "REMOVE TRANSCATION",
+      "name": "REMOVE TRANSACTION",
       "request": {
         "auth": {
           "type": "basic",

@@ -8,7 +8,7 @@ Every endpoint needs **Basic Authentication**. In Postman, open the **Authorizat
 
 If the login is missing or wrong, the API answers `401 Unauthorized`.
 
-For POST, PUT and PATCH, we have set the **Body** tab to **raw** and **JSON**.
+For POST and PUT, we have set the **Body** tab to **raw** and **JSON**.
 
 ## Transaction object
 
@@ -17,7 +17,7 @@ For POST, PUT and PATCH, we have set the **Body** tab to **raw** and **JSON**.
 | `id` | integer | Unique id given by the API (1 to 1691 for the parsed data) |
 | `transaction_type` | string | Kind of SMS, for example payment, transfer_sent, received_money |
 | `amount` | integer | Amount in RWF |
-| `currency` | string | Always RWF when there is an amount |
+| `currency` | string | RWF by default |
 | `fee` | integer or null | Fee in RWF, null if the SMS does not say |
 | `sender / receiver` | string or null | Names. 'You' means the account holder |
 | `sender_number / receiver_number` | string or null | Phone or account numbers from the SMS |
@@ -132,10 +132,9 @@ Body (raw, JSON):
   "transaction_type": "transfer_sent",
   "amount": 5000,
   "sender": "Elizabeth",
-  "receiver": "Jane Smith"
-  "fee" : 100,
+  "receiver": "Jane Smith",
+  "fee": 100,
   "receiver_number": "250791666666"
-
 }
 ```
 
@@ -167,12 +166,13 @@ Body (raw, JSON):
 
 | Code | When |
 |---|---|
-| 400 | Broken JSON, missing required field, or amount/fee/new_balance is not a number |
+| 400 | Broken JSON, missing required field, unknown field, or amount/fee/new_balance is not a number |
 | 401 | Missing or wrong login |
+| 404 | Wrong URL (for example POST /transactions/5) |
 
 ### PUT /transactions/{id}
 
-Replace a whole transaction. Send all required fields; any other field you leave out is reset to null or its default. The id never changes.
+Update an existing transaction. Send only the fields you want to change. Fields you leave out keep their current value, and no field is required. The id never changes.
 
 **Request (Postman)**
 
@@ -189,7 +189,7 @@ Body (raw, JSON):
 ```json
 {
   "amount": 7000,
-  "Status": "Pending"
+  "status": "pending"
 }
 ```
 
@@ -221,63 +221,13 @@ Body (raw, JSON):
 
 | Code | When |
 |---|---|
-| 400 | Broken JSON, missing required field, unknown field, or wrong type |
+| 400 | Broken JSON, unknown field (field names are case-sensitive), amount/fee/new_balance not a number, or the id is not a whole number |
 | 401 | Missing or wrong login |
 | 404 | No transaction with that id |
 
-### PATCH /transactions/{id} (extra)
+### PATCH /transactions/{id}
 
-Change only the fields you send. All other fields stay the same. This endpoint is an extra, not required by the assignment.
-
-**Request (Postman)**
-
-| Setting | Value |
-|---|---|
-| Method | `PATCH` |
-| URL | `http://localhost:8000/transactions/1692` |
-| Authorization tab | Basic Auth (username and password) |
-| Headers | Content-Type: application/json (Postman adds it when Body is raw, JSON) |
-| Body tab | raw, JSON (see below) |
-
-Body (raw, JSON):
-
-```json
-{
-  "amount": 4000
-}
-```
-
-**Response: 200 OK**
-
-```json
-{
-  "id": 1692,
-  "transaction_type": "transfer_sent",
-  "amount": 4000,
-  "currency": "RWF",
-  "fee": 100,
-  "sender": "Elizabeth",
-  "sender_number": null,
-  "receiver": "Jane Smith",
-  "receiver_number": "250791666666",
-  "new_balance": null,
-  "transaction_id": null,
-  "status": "completed",
-  "timestamp": "2026-12-13 14:19:57",
-  "address": null,
-  "date": null,
-  "readable_date": null,
-  "body": null
-}
-```
-
-**Error codes**
-
-| Code | When |
-|---|---|
-| 400 | Broken JSON, unknown field, or wrong type |
-| 401 | Missing or wrong login |
-| 404 | No transaction with that id |
+Not implemented. The server answers `501 Not Implemented` for PATCH, so use PUT to update a record.
 
 ### DELETE /transactions/{id}
 
@@ -310,19 +260,30 @@ Delete a transaction. Ids are never reused.
 
 ## Error response examples
 
-`401 Unauthorized`
+`401 Unauthorized` (the response also has the header `WWW-Authenticate: Basic realm="MoMo REST API"`)
 
 ```json
 {
-  "error": "Unauthorized: missing or invalid credentials"
+  "error": "Unauthorized",
+  "message": "Invalid authentication credentials"
 }
 ```
+
+The `message` is `Missing authentication credentials` when there is no Authorization header, and `Invalid authentication scheme` when the scheme is not Basic.
 
 `404 Not Found`
 
 ```json
 {
   "error": "Transaction 99999 not found"
+}
+```
+
+`404 Not Found` for an unknown URL
+
+```json
+{
+  "error": "Endpoint not found"
 }
 ```
 
@@ -334,12 +295,15 @@ Delete a transaction. Ids are never reused.
 }
 ```
 
+Other 400 messages: `Request body must be valid JSON (an object)`, `'amount' must be a number`, `Unknown fields: Status` and `Transaction id must be a whole number`.
+
 ## Status codes used
 
 | Code | Name | Meaning |
 |---|---|---|
-| 200 | OK | GET, PUT, PATCH or DELETE worked |
+| 200 | OK | GET, PUT or DELETE worked |
 | 201 | Created | POST created a new transaction |
 | 400 | Bad Request | Broken JSON, missing or wrong fields, or a bad id |
 | 401 | Unauthorized | Missing or wrong login (Basic Auth) |
 | 404 | Not Found | The id or the URL does not exist |
+| 501 | Not Implemented | The method (for example PATCH) is not supported |

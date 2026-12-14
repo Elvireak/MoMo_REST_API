@@ -33,7 +33,7 @@ MoMo_REST_API/
 │   └── api_docs.md
 ├── postman/
 │   ├── MoMo_REST_API.postman_collection.json
-│   └── MoMo_API_local.postman_environment.json
+│   └── MoMo_REST_API.postman_environment.json
 ├── screenshots/
 └── README.md
 ```
@@ -69,7 +69,7 @@ python server.py
 
 You should see `Loaded 1691 transactions` and the address `http://localhost:8000/transactions`. Keep this terminal open. Press `Ctrl+C` to stop the server.
 
-Changes made with POST, PUT, PATCH and DELETE are kept in memory only. When you stop the server, the data goes back to the original file.
+Changes made with POST, PUT and DELETE are kept in memory only. When you stop the server, the data goes back to the original file.
 
 ## Login (Basic Authentication)
 
@@ -97,8 +97,7 @@ A missing or wrong login returns `401 Unauthorized`.
 | GET | `/transactions` | List all transactions |
 | GET | `/transactions/{id}` | View one transaction |
 | POST | `/transactions` | Add a new transaction |
-| PUT | `/transactions/{id}` | Replace a whole transaction |
-| PATCH | `/transactions/{id}` | Change only some fields (extra) |
+| PUT | `/transactions/{id}` | Update the fields you send |
 | DELETE | `/transactions/{id}` | Delete a transaction |
 
 Full details with request and response examples are in [`docs/api_docs.md`](docs/api_docs.md).
@@ -106,11 +105,11 @@ Full details with request and response examples are in [`docs/api_docs.md`](docs
 ## Test with Postman
 
 1. Open Postman and click **Import**. Select both files from the `postman/` folder.
-2. In the top right dropdown, select the environment **MoMo API Local**.
+2. In the top right dropdown, select the environment **MoMo_REST_API**.
 3. Start the server (see above).
-4. Run the requests in order, from 1 to 6. The POST request saves the new id in the `transaction_id` variable, and PUT, PATCH and DELETE use it. Requests 7 (wrong login, expects 401) and 8 (id not found, expects 404) test the error cases.
+4. Run the requests in order: ALL, ONE, NEW TRANSACTION, UPDATE TRANSACTION, REMOVE TRANSACTION. The POST request saves the new id in the `transaction_id` variable, and PUT and DELETE use it. The last four requests test the error cases: 401 - Unauthorized (wrong login), 400 - Bad Request, 501 - Not Implemented (PATCH is not supported) and 404 - Not Found.
 
-The environment holds `base_url`, `username`, `password` and `transaction_id`. The login is set once on the collection (Authorization tab, Basic Auth), so every request uses it. For POST, PUT and PATCH the Body tab is **raw** and **JSON**. To see the 401 error, run request 7, which uses a wrong password.
+The environment holds `base_url`, `username`, `password` and `transaction_id`. The login is set once on the collection (Authorization tab, Basic Auth), so every request uses it. For POST and PUT the Body tab is **raw** and **JSON**. To see the 401 error, run the `401 - Unauthorized` request, which uses a wrong password.
 
 ## Search comparison (DSA)
 

@@ -11,8 +11,9 @@ HOST = "localhost"
 PORT = 8000
 
 # Basic Authentication credentials
-USERNAME = "group_e"
-PASSWORD = "group_e123"
+# Read from environment variables; the defaults are for local testing only
+USERNAME = os.environ.get("API_USERNAME", "group_e")
+PASSWORD = os.environ.get("API_PASSWORD", "group_e123")
 
 # Transactions data file
 DATA_FILE = os.path.join(
