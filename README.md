@@ -18,23 +18,27 @@ A REST API for mobile money (MoMo) SMS data. It reads `modified_sms_v2.xml`, tur
 | `docs/api_docs.md` | Endpoint documentation (requests, responses, error codes) |
 | `postman/` | Postman collection and environment for testing |
 | `screenshots/` | Screenshots of the test cases |
+| `modified_sms_v2.xml` | The source SMS data |
+| `docs/MoMo_REST_API_Report.pdf` | The PDF report |
 
 ## Project structure
 
 ```
 MoMo_REST_API/
 ├── api/
-│   └── server.py
+│   └── server.py                  # REST API (CRUD + Basic Auth)
 ├── dsa/
-│   ├── parse_sms.py
-│   ├── search_compare.py
-│   └── transactions.json
+│   ├── parse_sms.py               # XML -> JSON parser
+│   ├── search_compare.py          # linear vs dictionary vs binary search
+│   └── transactions.json          # parsed data (1,691 records)
 ├── docs/
-│   └── api_docs.md
+│   ├── api_docs.md                # endpoint documentation
+│   └── MoMo_REST_API_Report.pdf   # PDF report
 ├── postman/
 │   ├── MoMo_REST_API.postman_collection.json
 │   └── MoMo_REST_API.postman_environment.json
-├── screenshots/
+├── screenshots/                   # test screenshots (GET, POST, PUT, DELETE, 400, 401, 404, 501)
+├── modified_sms_v2.xml            # source data
 └── README.md
 ```
 
@@ -118,7 +122,7 @@ cd dsa
 python search_compare.py
 ```
 
-It compares linear search, dictionary lookup and binary search on 20, 100, 500 and all records, for ids that exist and for an id that does not. Results and the reflection are in the PDF report.
+It compares linear search, dictionary lookup and binary search on 20, 100, 500 and all records, for ids that exist and for an id that does not. Results and the reflection are in the PDF report (`docs/MoMo_REST_API_Report.pdf`).
 
 ## Security note
 
