@@ -265,11 +265,11 @@ Delete a transaction. Ids are never reused.
 ```json
 {
   "error": "Unauthorized",
-  "message": "Invalid authentication credentials"
+  "message": "Invalid username or password"
 }
 ```
 
-The `message` is `Missing authentication credentials` when there is no Authorization header, and `Invalid authentication scheme` when the scheme is not Basic.
+The `message` is `Missing authentication credentials` when there is no Authorization header, `Invalid authentication scheme` when the scheme is not Basic, and `Invalid authentication credentials` when the header cannot be decoded.
 
 `404 Not Found`
 

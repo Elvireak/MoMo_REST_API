@@ -107,9 +107,9 @@ Full details with request and response examples are in [`docs/api_docs.md`](docs
 1. Open Postman and click **Import**. Select both files from the `postman/` folder.
 2. In the top right dropdown, select the environment **MoMo_REST_API**.
 3. Start the server (see above).
-4. Run the requests in order: ALL, ONE, NEW TRANSACTION, UPDATE TRANSACTION, REMOVE TRANSACTION. The POST request saves the new id in the `transaction_id` variable, and PUT and DELETE use it. The last four requests test the error cases: 401 - Unauthorized (wrong login), 400 - Bad Request, 501 - Not Implemented (PATCH is not supported) and 404 - Not Found.
+4. Run the requests in order: ALL, ONE, NEW TRANSACTION, UPDATE TRANSACTION, REMOVE TRANSACTION. The POST request creates record 1692 (the next free id on a fresh server), and PUT and DELETE use that id. The last four requests test the error cases: 401 - Unauthorized (wrong login), 400 - Bad Request, 501 - Not Implemented (PATCH is not supported) and 404 - Not Found.
 
-The environment holds `base_url`, `username`, `password` and `transaction_id`. The login is set once on the collection (Authorization tab, Basic Auth), so every request uses it. For POST and PUT the Body tab is **raw** and **JSON**. To see the 401 error, run the `401 - Unauthorized` request, which uses a wrong password.
+The environment holds `base_url`, `username` and `password` (already filled in with the defaults). Every request uses Basic Auth with `{{username}}` and `{{password}}`, so to use a different login, change the environment values (and set the same `API_USERNAME` and `API_PASSWORD` when you start the server). For POST and PUT the Body tab is **raw** and **JSON**. To see the 401 error, run the `401 - Unauthorized` request, which uses a wrong password.
 
 ## Search comparison (DSA)
 

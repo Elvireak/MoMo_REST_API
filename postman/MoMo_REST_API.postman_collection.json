@@ -15,12 +15,12 @@
           "basic": [
             {
               "key": "username",
-              "value": "group_e",
+              "value": "{{username}}",
               "type": "string"
             },
             {
               "key": "password",
-              "value": "group_e123",
+              "value": "{{password}}",
               "type": "string"
             }
           ]
@@ -47,12 +47,12 @@
           "basic": [
             {
               "key": "username",
-              "value": "group_e",
+              "value": "{{username}}",
               "type": "string"
             },
             {
               "key": "password",
-              "value": "group_e123",
+              "value": "{{password}}",
               "type": "string"
             }
           ]
@@ -80,12 +80,12 @@
           "basic": [
             {
               "key": "username",
-              "value": "group_e",
+              "value": "{{username}}",
               "type": "string"
             },
             {
               "key": "password",
-              "value": "group_e123",
+              "value": "{{password}}",
               "type": "string"
             }
           ]
@@ -121,12 +121,12 @@
           "basic": [
             {
               "key": "username",
-              "value": "group_e",
+              "value": "{{username}}",
               "type": "string"
             },
             {
               "key": "password",
-              "value": "group_e123",
+              "value": "{{password}}",
               "type": "string"
             }
           ]
@@ -163,12 +163,12 @@
           "basic": [
             {
               "key": "password",
-              "value": "group_e123",
+              "value": "{{password}}",
               "type": "string"
             },
             {
               "key": "username",
-              "value": "group_e",
+              "value": "{{username}}",
               "type": "string"
             }
           ]
@@ -228,12 +228,12 @@
           "basic": [
             {
               "key": "username",
-              "value": "group_e",
+              "value": "{{username}}",
               "type": "string"
             },
             {
               "key": "password",
-              "value": "group_e123",
+              "value": "{{password}}",
               "type": "string"
             }
           ]
@@ -261,12 +261,12 @@
           "basic": [
             {
               "key": "username",
-              "value": "group_e",
+              "value": "{{username}}",
               "type": "string"
             },
             {
               "key": "password",
-              "value": "group_e123",
+              "value": "{{password}}",
               "type": "string"
             }
           ]
@@ -293,12 +293,12 @@
           "basic": [
             {
               "key": "username",
-              "value": "group_e",
+              "value": "{{username}}",
               "type": "string"
             },
             {
               "key": "password",
-              "value": "group_e123",
+              "value": "{{password}}",
               "type": "string"
             }
           ]
