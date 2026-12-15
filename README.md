@@ -1,70 +1,165 @@
-# MoMo SMS Data Processing System - Database
+# MoMo SMS REST API
 
-Database design and implementation (Week 2) for a system that reads mobile money (MoMo) SMS messages from an XML export, extracts the transactions, and stores them in MySQL. JSON examples show how the data is returned by an API.
+A REST API for mobile money (MoMo) SMS data. It reads `modified_sms_v2.xml`,
+converts the SMS records into JSON, and serves them through a secured CRUD API
+written with Python's standard `http.server` library.
 
-## Repository structure
+## Team: Group_E
 
-| Folder | Content |
-|---|---|
-| `Database/` | `database_setup.sql` (tables, constraints, indexes, triggers, views, sample data) and `crud_tests.sql` (CRUD tests and rule tests) |
-| `Docs/` | ERD diagram, design document (PDF) and AI usage log |
-| `Examples/` | JSON examples, JSON schemas and the SQL to JSON mapping (`json_sql_mapping.md`) |
+- Sampson Foli Ofotsu
+- Nkusi Teta Lovella
+- Akayezu Elvire
+- Elizabeth Apet Ater
 
-## Database design
+## Repository contents
 
-![ERD](Docs/ERD%20Diagram.jpeg)
+- `dsa/parse_sms.py` - Parses XML and writes transaction JSON
+- `dsa/search_compare.py` - Compares linear, dictionary, and binary search
+- `api/server.py` - REST API with CRUD and Basic Authentication
+- `docs/api_docs.md` - Endpoint and error documentation
+- `postman/` - Postman collection and environment
+- `Screenshots/` - Successful and error-case screenshots
+- `modified_sms_v2.xml` - Source SMS data
+- `docs/MoMo_REST_API_Report.pdf` - Project report
 
-The database `momo_sms_db` has **6 tables**:
+## Project structure
 
-| Table | Purpose |
-|---|---|
-| `sms_messages` | Every raw SMS from the XML file, including OTPs and notices that are not transactions |
-| `transactions` | One row per SMS that contains a real money movement |
-| `transaction_categories` | Transaction types (incoming money, payment, airtime, cash power, ...) |
-| `users` | Everyone in an SMS: the account owner, people, merchants, agents, banks, services |
-| `transaction_participants` | Junction table that resolves the many-to-many relationship between `users` and `transactions` |
-| `system_logs` | Processing history of the SMS parser (skipped, failed or special cases) |
-
-### Relationships
-
-- `sms_messages` 1 : 0..1 `transactions` (an SMS becomes at most one transaction)
-- `transaction_categories` 1 : M `transactions`
-- `users` M : N `transactions`, resolved by `transaction_participants` (each row stores the user's role: sender, receiver, agent, merchant or bank)
-- `sms_messages` 1 : M `system_logs`, and `transactions` 1 : M `system_logs` (optional)
-- `transactions` 0..1 : M `transactions` (self reference: `reversed_transaction_id` links a reversal to the original transaction)
-
-### Rules that protect the data
-
-- **Foreign keys** everywhere, with `RESTRICT` on parents that must not disappear (users, categories, SMS) and `CASCADE` on dependent rows (participants).
-- **CHECK constraints:** amount > 0, fee >= 0, balance >= 0, currency is 3 capital letters, phone number format, non-empty names and SMS body.
-- **UNIQUE constraints:** one transaction per SMS, unique MTN transaction reference, unique category name, unique (name, phone) per user.
-- **No duplicate SMS:** `content_hash` is a SHA-256 of the body computed by MySQL and must be unique.
-- **Single account owner:** a generated helper column `owner_marker` with a UNIQUE key allows only one owner row.
-- **Triggers:** a user cannot be both sender and receiver of the same transaction; a transaction cannot reverse itself.
-- **Views:** `v_transaction_details` (readable transaction rows) and `v_incomplete_transactions` (must return zero rows).
-- **Indexes** on dates, status, category + date, phone number, user type and log level.
-
-## How to run
-
-Requires MySQL 8.0 or newer.
-
-```bash
-mysql -u root -p < Database/database_setup.sql   # creates momo_sms_db and loads the sample data
-mysql -u root -p < Database/crud_tests.sql       # runs CRUD tests and the rule tests
+```text
+MoMo_REST_API/
+├── api/
+│   └── server.py
+├── dsa/
+│   ├── parse_sms.py
+│   ├── search_compare.py
+│   └── transactions.json
+├── docs/
+│   ├── api_docs.md
+│   └── MoMo_REST_API_Report.pdf
+├── postman/
+│   ├── MoMo_REST_API.postman_collection.json
+│   └── MoMo_REST_API.postman_environment.json
+├── Screenshots/
+├── modified_sms_v2.xml
+└── README.md
 ```
 
-In `crud_tests.sql` the statements named `E1` to `E10` must fail. Each error proves that a rule works.
+## Requirements
 
-## JSON modeling
+- Python 3.8 or newer
+- No third-party Python packages
+- Postman or another HTTP client for testing
 
-`Examples/` contains one example and one JSON schema for each entity, a complete nested transaction (`transaction_full_withdrawal.json`, `transaction_full_reversal.json`) with its category, SMS, participants with their user details and logs, and an API list response (`transactions_list_response.json`). All JSON field names equal the SQL column names. See [Examples/json_sql_mapping.md](Examples/json_sql_mapping.md) for the type rules and the table to JSON mapping.
+On Windows, use `python` or `py` instead of `python3`.
 
-## Documentation
+## Setup
 
-- ERD: `Docs/ERD Diagram.jpeg`
-- Design document (ERD, rationale, data dictionary, sample queries, security rules): `Docs/Database Design Document.pdf`
-- AI usage log: `Docs/AI Usage Log.pdf`
+Clone the repository and enter it:
 
-## Team
+```bash
+git clone https://github.com/Elvireak/MoMo_REST_API.git
+cd MoMo_REST_API
+```
 
-Contributions are visible in the commit history. The team participation sheet and the Scrum board are submitted separately.
+Make sure `modified_sms_v2.xml` is in the repository root, then create the
+parsed JSON file:
+
+```bash
+python dsa/parse_sms.py modified_sms_v2.xml dsa/transactions.json
+```
+
+The parser should report:
+
+```text
+Parsed 1691 records -> dsa/transactions.json
+```
+
+## Run the API
+
+```bash
+cd api
+python server.py
+```
+
+The server loads the transactions and prints:
+
+```text
+Loaded 1691 transactions
+Server running at http://localhost:8000/transactions
+```
+
+Keep the terminal open while testing. Press `Ctrl+C` to stop the server.
+
+CRUD changes are kept in memory only. Restarting the server reloads the
+original data from `dsa/transactions.json`.
+
+## Authentication
+
+Every endpoint requires HTTP Basic Authentication.
+
+| Username   | Password      |
+| ---------- | ------------- |
+| `group_e`  | `group_e123`  |
+
+To use custom credentials, set environment variables before starting the server:
+
+### Windows PowerShell
+
+```powershell
+$env:API_USERNAME = "group_e"
+$env:API_PASSWORD = "group_e123"
+python server.py
+```
+
+### macOS/Linux
+
+```bash
+export API_USERNAME=group_e
+export API_PASSWORD=group_e123
+python server.py
+```
+
+Missing or incorrect credentials return `401 Unauthorized`.
+
+## Endpoints
+
+| Method   | URL                    | Purpose               |
+| -------- | ---------------------- | --------------------- |
+| `GET`    | `/transactions`        | List all transactions |
+| `GET`    | `/transactions/{id}`   | Get one transaction   |
+| `POST`   | `/transactions`        | Add a transaction     |
+| `PUT`    | `/transactions/{id}`   | Update a transaction  |
+| `DELETE` | `/transactions/{id}`   | Delete a transaction  |
+
+Full request and response details are available in
+[the API documentation](docs/api_docs.md).
+
+## Test with Postman
+
+1. Start the API server.
+2. In Postman, import both files from the `postman/` folder.
+3. Select the `MoMo_REST_API` environment.
+4. Run the requests for list, get, create, update, and delete operations.
+
+The environment provides `base_url`, `username`, and `password`. POST and PUT
+bodies use raw JSON.
+
+For a fresh server, POST creates ID `1692`, and PUT and DELETE can use that
+ID. Postman also contains requests for `400`, `401`, `404`, and `501` errors.
+
+## Search comparison
+
+Run the DSA benchmark from the repository root:
+
+```bash
+python dsa/search_compare.py
+```
+
+It compares linear search, dictionary lookup, and binary search for existing
+and missing IDs across 20, 100, 500, and all 1691 records.
+
+## Security note
+
+Basic Authentication is suitable for this local class project but is not strong
+enough for a production API. It uses Base64 encoding, not encryption, and this
+server uses plain HTTP. A production service should use HTTPS and an
+authentication system such as JWT or OAuth 2.0.
