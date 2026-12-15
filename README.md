@@ -1,68 +1,77 @@
 # MoMo SMS REST API
 
-A REST API for mobile money (MoMo) SMS data. It reads `modified_sms_v2.xml`, turns the SMS records into JSON, and serves them through a secured CRUD API written in plain Python (`http.server`, no framework).
+A REST API for mobile money (MoMo) SMS data. It reads `modified_sms_v2.xml`,
+converts the SMS records into JSON, and serves them through a secured CRUD API
+written with Python's standard `http.server` library.
 
-**Team:** Group_E
-**Members:**-Sampson Foli Ofotsu
-             -Nkusi Teta Lovella
-             -Akayezu Elvire
-             -Elizabeth Apet Ater
+## Team: Group_E
 
-## What is inside
+- Sampson Foli Ofotsu
+- Nkusi Teta Lovella
+- Akayezu Elvire
+- Elizabeth Apet Ater
 
-| Part | What it does |
-|---|---|
-| `dsa/parse_sms.py` | Parses the XML into a list of dictionaries and saves `dsa/transactions.json` |
-| `dsa/search_compare.py` | Compares linear search, dictionary lookup and binary search |
-| `api/server.py` | The REST API with CRUD endpoints and Basic Authentication |
-| `docs/api_docs.md` | Endpoint documentation (requests, responses, error codes) |
-| `postman/` | Postman collection and environment for testing |
-| `screenshots/` | Screenshots of the test cases |
-| `modified_sms_v2.xml` | The source SMS data |
-| `docs/MoMo_REST_API_Report.pdf` | The PDF report |
+## Repository contents
+
+- `dsa/parse_sms.py` - Parses XML and writes transaction JSON
+- `dsa/search_compare.py` - Compares linear, dictionary, and binary search
+- `api/server.py` - REST API with CRUD and Basic Authentication
+- `docs/api_docs.md` - Endpoint and error documentation
+- `postman/` - Postman collection and environment
+- `Screenshots/` - Successful and error-case screenshots
+- `modified_sms_v2.xml` - Source SMS data
+- `docs/MoMo_REST_API_Report.pdf` - Project report
 
 ## Project structure
 
-```
+```text
 MoMo_REST_API/
 ├── api/
-│   └── server.py                  # REST API (CRUD + Basic Auth)
+│   └── server.py
 ├── dsa/
-│   ├── parse_sms.py               # XML -> JSON parser
-│   ├── search_compare.py          # linear vs dictionary vs binary search
-│   └── transactions.json          # parsed data (1,691 records)
+│   ├── parse_sms.py
+│   ├── search_compare.py
+│   └── transactions.json
 ├── docs/
-│   ├── api_docs.md                # endpoint documentation
-│   └── MoMo_REST_API_Report.pdf   # PDF report
+│   ├── api_docs.md
+│   └── MoMo_REST_API_Report.pdf
 ├── postman/
 │   ├── MoMo_REST_API.postman_collection.json
 │   └── MoMo_REST_API.postman_environment.json
-├── screenshots/                   # test screenshots (GET, POST, PUT, DELETE, 400, 401, 404, 501)
-├── modified_sms_v2.xml            # source data
+├── Screenshots/
+├── modified_sms_v2.xml
 └── README.md
 ```
 
 ## Requirements
 
 - Python 3.8 or newer
-- No extra packages. Only Python's built-in libraries are used, so there is nothing to `pip install`.
-- [Postman](https://www.postman.com/downloads/) for testing
+- No third-party Python packages
+- Postman or another HTTP client for testing
 
-> **Windows:** use `python` (or `py`) instead of `python3` in every command below. On Mac and Linux use `python3`.
+On Windows, use `python` or `py` instead of `python3`.
 
 ## Setup
 
-1. Clone the repo and go into it:
-   ```bash
-   git clone <https://github.com/Elvireak/MoMo_REST_API>
-   cd MoMo_REST_API
-   ```
-2. Make sure `modified_sms_v2.xml` is in the main folder of the repo.
-3. Create the JSON data from the XML:
-   ```bash
-   python dsa/parse_sms.py modified_sms_v2.xml dsa/transactions.json
-   ```
-   You should see: `Parsed 1691 records -> dsa/transactions.json`
+Clone the repository and enter it:
+
+```bash
+git clone https://github.com/Elvireak/MoMo_REST_API.git
+cd MoMo_REST_API
+```
+
+Make sure `modified_sms_v2.xml` is in the repository root, then create the
+parsed JSON file:
+
+```bash
+python dsa/parse_sms.py modified_sms_v2.xml dsa/transactions.json
+```
+
+The parser should report:
+
+```text
+Parsed 1691 records -> dsa/transactions.json
+```
 
 ## Run the API
 
@@ -71,59 +80,86 @@ cd api
 python server.py
 ```
 
-You should see `Loaded 1691 transactions` and the address `http://localhost:8000/transactions`. Keep this terminal open. Press `Ctrl+C` to stop the server.
+The server loads the transactions and prints:
 
-Changes made with POST, PUT and DELETE are kept in memory only. When you stop the server, the data goes back to the original file.
+```text
+Loaded 1691 transactions
+Server running at http://localhost:8000/transactions
+```
 
-## Login (Basic Authentication)
+Keep the terminal open while testing. Press `Ctrl+C` to stop the server.
 
-Every endpoint needs a login. The default for local testing is:
+CRUD changes are kept in memory only. Restarting the server reloads the
+original data from `dsa/transactions.json`.
 
-| Username | Password |
-|---|---|
-| `group_e` | `group_e123` |
+## Authentication
 
-To use your own login, set environment variables before starting the server:
+Every endpoint requires HTTP Basic Authentication.
+
+| Username   | Password      |
+| ---------- | ------------- |
+| `group_e`  | `group_e123`  |
+
+To use custom credentials, set environment variables before starting the server:
+
+### Windows PowerShell
+
+```powershell
+$env:API_USERNAME = "group_e"
+$env:API_PASSWORD = "group_e123"
+python server.py
+```
+
+### macOS/Linux
 
 ```bash
-# Git Bash / Mac / Linux
 export API_USERNAME=group_e
 export API_PASSWORD=group_e123
 python server.py
 ```
 
-A missing or wrong login returns `401 Unauthorized`.
+Missing or incorrect credentials return `401 Unauthorized`.
 
 ## Endpoints
 
-| Method | URL | What it does |
-|---|---|---|
-| GET | `/transactions` | List all transactions |
-| GET | `/transactions/{id}` | View one transaction |
-| POST | `/transactions` | Add a new transaction |
-| PUT | `/transactions/{id}` | Update the fields you send |
-| DELETE | `/transactions/{id}` | Delete a transaction |
+| Method   | URL                    | Purpose               |
+| -------- | ---------------------- | --------------------- |
+| `GET`    | `/transactions`        | List all transactions |
+| `GET`    | `/transactions/{id}`   | Get one transaction   |
+| `POST`   | `/transactions`        | Add a transaction     |
+| `PUT`    | `/transactions/{id}`   | Update a transaction  |
+| `DELETE` | `/transactions/{id}`   | Delete a transaction  |
 
-Full details with request and response examples are in [`docs/api_docs.md`](docs/api_docs.md).
+Full request and response details are available in
+[the API documentation](docs/api_docs.md).
 
 ## Test with Postman
 
-1. Open Postman and click **Import**. Select both files from the `postman/` folder.
-2. In the top right dropdown, select the environment **MoMo_REST_API**.
-3. Start the server (see above).
-4. Run the requests in order: ALL, ONE, NEW TRANSACTION, UPDATE TRANSACTION, REMOVE TRANSACTION. The POST request creates record 1692 (the next free id on a fresh server), and PUT and DELETE use that id. The last four requests test the error cases: 401 - Unauthorized (wrong login), 400 - Bad Request, 501 - Not Implemented (PATCH is not supported) and 404 - Not Found.
+1. Start the API server.
+2. In Postman, import both files from the `postman/` folder.
+3. Select the `MoMo_REST_API` environment.
+4. Run the requests for list, get, create, update, and delete operations.
 
-The environment holds `base_url`, `username` and `password` (already filled in with the defaults). Every request uses Basic Auth with `{{username}}` and `{{password}}`, so to use a different login, change the environment values (and set the same `API_USERNAME` and `API_PASSWORD` when you start the server). For POST and PUT the Body tab is **raw** and **JSON**. To see the 401 error, run the `401 - Unauthorized` request, which uses a wrong password.
+The environment provides `base_url`, `username`, and `password`. POST and PUT
+bodies use raw JSON.
 
-## Search comparison (DSA)
+For a fresh server, POST creates ID `1692`, and PUT and DELETE can use that
+ID. Postman also contains requests for `400`, `401`, `404`, and `501` errors.
+
+## Search comparison
+
+Run the DSA benchmark from the repository root:
 
 ```bash
-cd dsa
-python search_compare.py
+python dsa/search_compare.py
 ```
 
-It compares linear search, dictionary lookup and binary search on 20, 100, 500 and all records, for ids that exist and for an id that does not. Results and the reflection are in the PDF report (`docs/MoMo_REST_API_Report.pdf`).
+It compares linear search, dictionary lookup, and binary search for existing
+and missing IDs across 20, 100, 500, and all 1691 records.
 
 ## Security note
 
-Basic Authentication is simple but weak: the password is only base64-encoded, it is sent with every request, and the server here uses plain HTTP. It is fine for this class project on localhost. A real API should use HTTPS together with JWT or OAuth 2.0. See the report for the full reflection.
+Basic Authentication is suitable for this local class project but is not strong
+enough for a production API. It uses Base64 encoding, not encryption, and this
+server uses plain HTTP. A production service should use HTTPS and an
+authentication system such as JWT or OAuth 2.0.
